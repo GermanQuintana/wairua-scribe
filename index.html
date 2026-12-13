@@ -6,6 +6,9 @@
 <title>Wairua Scribe · Transcripción local para veterinaria</title>
 <meta name="description" content="Transcribe consultas, clases y conversaciones en tu propio dispositivo. Beta gratuita de Wairua.">
 <meta name="theme-color" content="#05090f">
+<script>/* tema antes de pintar, para que no parpadee */
+(function(){try{var t=localStorage.getItem('scribe-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}})();
+</script>
 <meta name="robots" content="noindex, nofollow">
 <!-- Acceso por invitación desactivado: ver GATE_ENABLED en gate.js (y restaurar aquí el bloqueo inicial si se reactiva) -->
 <link rel="icon" type="image/png" href="favicon.png">
@@ -38,6 +41,7 @@
     <a href="#live" data-es="En directo" data-en="Live">En directo</a>
     <a href="#science" data-es="Evidencia" data-en="Evidence">Evidencia</a>
     <a href="#privacy" data-es="Privacidad" data-en="Privacy">Privacidad</a>
+    <button id="theme" class="chip theme-btn" type="button" aria-label="Cambiar entre modo día y modo noche"></button>
     <button id="lang" class="chip" type="button" aria-label="Change language">EN</button>
     <a href="#work" class="chip chip-solid" data-es="Transcribir" data-en="Transcribe">Transcribir</a>
   </nav>
@@ -682,6 +686,7 @@
     <thead><tr><th>Elemento</th><th>Tipo</th><th>Finalidad</th><th>Duración</th></tr></thead>
     <tbody>
       <tr><td><code>scribe-lang</code></td><td>localStorage</td><td>Recordar el idioma elegido (ES/EN)</td><td>Hasta que lo borres</td></tr>
+      <tr><td><code>scribe-theme</code></td><td>localStorage</td><td>Recordar si prefieres modo día o modo noche</td><td>Hasta que lo borres</td></tr>
       <tr><td><code>scribe-cookies-ok</code></td><td>localStorage</td><td>No volver a mostrar este aviso</td><td>Hasta que lo borres</td></tr>
       <tr><td><code>scribe-key-*</code>, <code>scribe-cloud-*</code></td><td>sessionStorage / localStorage</td><td>Solo en el modo «API externa»: tu clave y tus preferencias de proveedor</td><td>La sesión, o hasta que la borres si marcas «Recordar»</td></tr>
       <tr><td><code>transformers-cache</code></td><td>Cache Storage</td><td>Guardar los modelos descargados para no repetir la descarga</td><td>Hasta que lo borres</td></tr>
