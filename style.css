@@ -472,9 +472,16 @@ html.locked .studio,html.locked #live .live-grid,html.locked #work .diag{filter:
    que la pantalla (el estudio) se recorren con normalidad por dentro.
    ============================================================ */
 html{scroll-snap-type:y mandatory}
-.hero,main>section,.footer{scroll-snap-align:start}
+.hero,main>section{scroll-snap-align:start;scroll-snap-stop:always}
+/* Las secciones cortas ocupan la pantalla entera: así nunca asoma media
+   sección siguiente por debajo. Las largas se recorren por dentro. */
+main>section:not(.hero){min-height:100svh;padding-bottom:clamp(40px,6vh,80px);display:flex;flex-direction:column;justify-content:center}
+main>section:not(.hero)>*{width:100%}
+main>section.author{min-height:0;display:block;padding-bottom:0}
 .footer{scroll-snap-align:end}
 @media (pointer:coarse),(max-width:760px),(max-height:620px){html{scroll-snap-type:y proximity}}
+/* Con ratón o trackpad el paso de sección lo dirige app.js (más predecible que el ajuste del navegador) */
+html.js-sections{scroll-snap-type:none}
 
 /* ============================================================
    Modo día. El hero y la pantalla de subtítulos se mantienen

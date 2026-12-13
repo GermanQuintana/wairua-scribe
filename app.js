@@ -123,6 +123,56 @@ $$('.card').forEach(c => c.addEventListener('pointermove', e => {
 }));
 
 /* ============================================================
+   Desplazamiento por secciones (ratón y trackpad)
+   Dentro de una sección más alta que la pantalla se desplaza con
+   normalidad; al llegar a su final (o principio), el siguiente gesto
+   lleva al inicio de la sección contigua. Nunca se queda entre dos.
+   En pantallas táctiles se deja el desplazamiento nativo.
+   ============================================================ */
+if (matchMedia('(pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+  document.documentElement.classList.add('js-sections');
+  const secs = () => [document.querySelector('.hero'), ...$$('main > section:not(.hero)'), document.querySelector('.footer')].filter(Boolean);
+  let lockUntil = 0, sameGesture = false, lastWheel = 0;
+  const innerScrollable = (el, dir) => {
+    for (; el && el !== document.body; el = el.parentElement) {
+      if (el.scrollHeight <= el.clientHeight + 1) continue;
+      const oy = getComputedStyle(el).overflowY;
+      if (!/auto|scroll/.test(oy) && el.tagName !== 'TEXTAREA') continue;
+      if (dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+    }
+    return false;
+  };
+  const go = el => {
+    lockUntil = performance.now() + 850; sameGesture = true;
+    const top = Math.min(el.getBoundingClientRect().top + scrollY, document.documentElement.scrollHeight - innerHeight);
+    scrollTo({ top, behavior: 'smooth' });
+  };
+  addEventListener('wheel', e => {
+    if (e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (document.querySelector('dialog[open]')) return;
+    const now = performance.now(), dir = Math.sign(e.deltaY);
+    if (!dir) return;
+    if (now - lastWheel > 160) sameGesture = false;   // pausa: empieza un gesto nuevo
+    lastWheel = now;
+    if (innerScrollable(e.target, dir)) return;        // cuadro de texto, tabla comparativa…
+    if (now < lockUntil || sameGesture) { e.preventDefault(); return; }   // inercia del gesto que ya cambió de sección
+    const list = secs(), vh = innerHeight;
+    // sección «actual»: la que ocupa la línea situada a un tercio de la pantalla
+    const i = Math.max(0, list.findIndex(s => { const r = s.getBoundingClientRect(); return r.top <= vh / 3 && r.bottom > vh / 3; }));
+    const r = list[i].getBoundingClientRect();
+    if (dir > 0) {
+      const room = r.bottom - vh;                      // lo que queda por ver de esta sección
+      if (room > 4) { if (e.deltaY > room) { e.preventDefault(); scrollBy({ top: room, behavior: 'auto' }); } return; }
+      if (list[i + 1]) { e.preventDefault(); go(list[i + 1]); }
+    } else {
+      const room = -r.top;
+      if (room > 4) { if (-e.deltaY > room) { e.preventDefault(); scrollBy({ top: -room, behavior: 'auto' }); } return; }
+      if (list[i - 1]) { e.preventDefault(); go(list[i - 1]); }
+    }
+  }, { passive: false });
+}
+
+/* ============================================================
    Estado y utilidades
    ============================================================ */
 let selectedFile = null;

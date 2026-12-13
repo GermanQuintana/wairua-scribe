@@ -59,7 +59,7 @@ Además del modo local (WebGPU/CPU), el estudio permite transcribir con APIs de 
 - **Comparativa:** tabla desplegable bajo el estudio (error, velocidad, idiomas, hablantes, precio y ubicación), generada desde los datos de `cloud.js`. Datos revisados el 13-12-2026.
 
 - **Modo día / modo noche:** botón ☀/☾ en la cabecera. Por defecto sigue la preferencia del sistema; la elección se guarda en `scribe-theme`. El hero y la pantalla de subtítulos se mantienen oscuros en ambos modos. El tema claro vive al final de `style.css` (variables bajo `html[data-theme=light]`).
-- **Desplazamiento por secciones:** `scroll-snap` obligatorio en escritorio (la página siempre se detiene al inicio de una sección) y suave en móvil/táctil.
+- **Desplazamiento por secciones:** cada sección ocupa como mínimo una pantalla. Con ratón o trackpad lo dirige `app.js`: dentro de una sección más alta que la pantalla se desplaza con normalidad y, al llegar a su final, el siguiente gesto lleva al inicio de la contigua. En táctil se usa `scroll-snap` suave del navegador.
 
 **⚠ Sin probar con claves reales.** Los adaptadores siguen la documentación pública de cada API y se han comprobado con respuestas simuladas. Falta verificar con una clave de cada proveedor: (1) que permita llamadas desde el navegador (CORS) —xAI lo desaconseja expresamente—, (2) los nombres exactos de campos en Gemini Transcribe 1 y Cohere Transcribe 2, publicados hace días. Los subtítulos «En directo» siguen siendo solo locales.
 
