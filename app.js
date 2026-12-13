@@ -1,5 +1,6 @@
 // Wairua Scribe — interfaz
 import { getSharedEngine } from './live-engine.js';
+import { PROVIDERS, provider, transcribeCloud } from './cloud.js';
 const $ = id => document.getElementById(id);
 const $$ = sel => [...document.querySelectorAll(sel)];
 
@@ -67,6 +68,8 @@ function applyLang() {
   splitTitle();
   if (selectedFile) showFile(selectedFile);
   runDiagnostics();
+  refreshCloud();
+  renderEngines();
 }
 $('lang').addEventListener('click', () => {
   lang = lang === 'es' ? 'en' : 'es';
@@ -342,9 +345,18 @@ function setBar(pct, label) {
 
 function renderResult() {
   const withTs = $('timestamps').checked;
-  let v = withTs
-    ? chunks.map(c => `[${fmtClock(c.start)}] ${c.text}`).join('\n')
-    : joinText(chunks);
+  const spk = c => c.speaker ? `${T('Hablante', 'Speaker')} ${c.speaker}: ` : '';
+  let v;
+  if (withTs) v = chunks.map(c => `[${fmtClock(c.start)}] ${spk(c)}${c.text}`).join('\n');
+  else if (chunks.some(c => c.speaker)) {
+    // un párrafo por turno de palabra
+    const turns = [];
+    for (const c of chunks) {
+      const last = turns[turns.length - 1];
+      if (last && last.speaker === c.speaker) last.parts.push(c); else turns.push({ speaker: c.speaker, parts: [c] });
+    }
+    v = turns.map(t => spk(t) + joinText(t.parts)).join('\n\n');
+  } else v = joinText(chunks);
   if (recLive && recPartial) v += (v ? (withTs ? '\n' : ' ') : '') + recPartial + ' …';
   $('result').value = v;
   updateCount();
@@ -422,6 +434,7 @@ $('start').addEventListener('click', async () => {
   if (location.protocol === 'file:') { setStatus(T('Abre la app con http://localhost:8000 (ver README), no con doble clic.', 'Open the app via http://localhost:8000 (see README), not by double-clicking.'), 'error'); return; }
   if (!window.isSecureContext) { setStatus(T('Se necesita HTTPS o localhost para transcribir.', 'HTTPS or localhost is required.'), 'error'); return; }
   if (!selectedFile) { setStatus(T('Elige un archivo o graba un audio primero.', 'Choose a file or record audio first.'), 'error'); return; }
+  if (engine() === 'cloud') { runCloud(); return; }
 
   // En móvil (o con Small) se libera el motor en directo para no tener dos
   // modelos en memoria. En ordenador se conserva: así la siguiente grabación
@@ -459,6 +472,7 @@ $('start').addEventListener('click', async () => {
 });
 
 $('cancel').addEventListener('click', () => {
+  cloudAbort?.abort(); cloudAbort = null;
   worker?.terminate(); worker = null;
   setBusy(false);
   setStatus(T('Transcripción cancelada. Se conserva el texto obtenido hasta ahora.', 'Transcription cancelled. Text so far has been kept.'));
@@ -484,7 +498,7 @@ $('dl-txt').addEventListener('click', () => {
 });
 $('dl-srt').addEventListener('click', () => {
   if (!chunks.length) return setStatus(T('El SRT necesita una transcripción con marcas de tiempo.', 'SRT needs a timestamped transcript.'));
-  const srt = chunks.map((c, i) => `${i + 1}\n${fmtSrt(c.start)} --> ${fmtSrt(Math.max(c.end, c.start + 0.5))}\n${c.text}\n`).join('\n');
+  const srt = chunks.map((c, i) => `${i + 1}\n${fmtSrt(c.start)} --> ${fmtSrt(Math.max(c.end, c.start + 0.5))}\n${c.speaker ? `[${T('Hablante', 'Speaker')} ${c.speaker}] ` : ''}${c.text}\n`).join('\n');
   download(`${baseName()}_wairua.srt`, srt, 'application/x-subrip');
 });
 
@@ -759,6 +773,170 @@ async function recoverFromCrash() {
   }
   setStatus(msg, 'error');
   setTimeout(() => $('start').scrollIntoView({ behavior: 'smooth', block: 'center' }), 400);
+}
+
+/* ============================================================
+   Motor «API externa»: el usuario trae su clave; la web solo es interfaz
+   ============================================================ */
+let cloudAbort = null;
+const engine = () => document.querySelector('input[name=engine]:checked')?.value || 'local';
+const store = (k, v, persist) => {
+  try {
+    sessionStorage.removeItem(k); localStorage.removeItem(k);
+    if (v) (persist ? localStorage : sessionStorage).setItem(k, v);
+  } catch {}
+};
+const load = k => { try { return sessionStorage.getItem(k) ?? localStorage.getItem(k) ?? ''; } catch { return ''; } };
+const curProvider = () => provider($('cloud-provider').value) || PROVIDERS[0];
+const curRegion = () => { const p = curProvider(); return p.regions?.find(r => r.v === $('cloud-region').value) || p.regions?.[0] || null; };
+// ¿Se procesa en la UE con la configuración actual? 'yes' | 'opt' | 'no'
+function euState() {
+  const p = curProvider(), r = curRegion();
+  if (r) return r.eu ? (p.eu === 'opt' ? 'opt' : 'yes') : 'no';
+  return p.eu;
+}
+
+$('cloud-provider').innerHTML = PROVIDERS.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+
+function refreshCloud() {
+  const cloud = engine() === 'cloud', p = curProvider();
+  $('cloud-panel').hidden = !cloud;
+  $('local-models').hidden = cloud;
+  $('processor-field').hidden = cloud;
+  $('device-badge').hidden = cloud;
+  $('cloud-region-field').hidden = !p.regions;
+  if (p.regions) {
+    const keep = $('cloud-region').value || load('scribe-cloud-region-' + p.id);
+    $('cloud-region').innerHTML = p.regions.map(r => `<option value="${r.v}">${r[lang]}</option>`).join('');
+    if (p.regions.some(r => r.v === keep)) $('cloud-region').value = keep;
+    $('cloud-region-note').textContent = p.regionNote?.[lang] || '';
+  }
+  $('cloud-key-hint').textContent = lang === 'es' ? p.keyHint : p.name;
+  $('cloud-key-url').href = p.keyUrl;
+  $('cloud-diar-wrap').hidden = !p.diar;
+  const eu = euState(), r = curRegion();
+  $('cloud-where').dataset.eu = eu;
+  $('cloud-where-title').textContent = {
+    yes: T('🇪🇺 El audio se procesará dentro de la Unión Europea', '🇪🇺 Audio will be processed inside the European Union'),
+    opt: T('⚠ Unión Europea solo si tu cuenta lo tiene contratado', '⚠ European Union only if your account has it enabled'),
+    no: T('⚠ El audio saldrá de la Unión Europea', '⚠ Audio will leave the European Union'),
+  }[eu];
+  $('cloud-where-text').textContent = (r ? `${T('Región elegida', 'Selected region')}: ${r[lang]}. ` : '') + p.t.where[lang];
+  const place = eu === 'yes' ? T('en la UE', 'in the EU') : eu === 'opt' ? T('en la UE solo si mi cuenta lo permite; si no, fuera', 'in the EU only if my account allows it; otherwise outside') : T('fuera de la UE', 'outside the EU');
+  $('cloud-consent-text').textContent = T(
+    `Entiendo que este audio se enviará a ${p.name} (${place}) y que cuento con base legal y con el conocimiento de las personas grabadas.`,
+    `I understand this audio will be sent to ${p.name} (${place}) and that I have a legal basis and the recorded people are informed.`);
+  if (cloud) $('device-tag').textContent = '';
+}
+
+function selectProvider(id, keepConsent) {
+  if (provider(id)) $('cloud-provider').value = id;
+  const p = curProvider();
+  $('cloud-region').value = '';
+  $('cloud-model').value = load('scribe-cloud-model-' + p.id) || p.model;
+  $('cloud-key').value = load('scribe-key-' + p.id);
+  let persisted = false;
+  try { persisted = !!localStorage.getItem('scribe-key-' + p.id); } catch {}
+  $('cloud-remember').checked = persisted;
+  if (!keepConsent) $('cloud-consent').checked = false;   // el consentimiento es por proveedor y región
+  refreshCloud();
+}
+$('cloud-provider').addEventListener('change', () => { store('scribe-cloud-provider', $('cloud-provider').value, true); selectProvider($('cloud-provider').value); });
+$('cloud-region').addEventListener('change', () => { store('scribe-cloud-region-' + curProvider().id, $('cloud-region').value, true); $('cloud-consent').checked = false; refreshCloud(); });
+$('cloud-model').addEventListener('change', () => {
+  const p = curProvider(), v = $('cloud-model').value.trim();
+  if (!v) $('cloud-model').value = p.model;
+  store('scribe-cloud-model-' + p.id, v && v !== p.model ? v : '', true);
+});
+const saveKey = () => store('scribe-key-' + curProvider().id, $('cloud-key').value.trim(), $('cloud-remember').checked);
+$('cloud-key').addEventListener('change', saveKey);
+$('cloud-remember').addEventListener('change', saveKey);
+$('cloud-forget').addEventListener('click', () => {
+  for (const p of PROVIDERS) store('scribe-key-' + p.id, '', false);
+  $('cloud-key').value = ''; $('cloud-remember').checked = false;
+  setStatus(T('Claves borradas de este navegador.', 'Keys deleted from this browser.'), 'ok');
+});
+$$('input[name=engine]').forEach(r => r.addEventListener('change', () => { store('scribe-engine', engine(), true); refreshCloud(); }));
+
+// Tabla comparativa (una sola fuente de datos: cloud.js)
+function renderEngines() {
+  const tx = v => (v && typeof v === 'object') ? v[lang] : v;
+  const gl = v => v === true ? T('Sí', 'Yes') : v === false ? 'No' : T('Sin confirmar', 'Unconfirmed');
+  const badge = e => `<span class="eu eu-${e}">${{ yes: T('UE', 'EU'), opt: T('UE con condiciones', 'EU with conditions'), no: T('Fuera de la UE', 'Outside EU'), local: T('No sale del equipo', 'Stays on device') }[e]}</span>`;
+  const head = [T('Motor', 'Engine'), T('Error (AA-WER)', 'Error (AA-WER)'), T('Velocidad', 'Speed'), T('Idiomas', 'Languages'), T('Gallego', 'Galician'), T('Hablantes', 'Speakers'), T('Precio', 'Price'), T('Dónde se procesa', 'Where it runs'), T('A favor', 'Pros'), T('En contra', 'Cons')];
+  const local = `<tr><td>Whisper tiny · base · small<small>${T('Local, en este navegador', 'Local, in this browser')}</small></td>
+    <td>${T('Mayor que las APIs; baja al subir de modelo', 'Higher than APIs; drops with bigger models')}</td>
+    <td>${T('Según tu GPU', 'Depends on your GPU')}</td><td>99</td><td>${T('Sí', 'Yes')}</td><td>No</td><td>${T('Gratis', 'Free')}</td>
+    <td>${badge('local')}<br>${T('En tu equipo. Solo se descarga el modelo la primera vez.', 'On your device. Only the model is downloaded once.')}</td>
+    <td>${T('Privacidad total; sin cuentas ni coste; funciona sin conexión tras la primera descarga.', 'Full privacy; no accounts or cost; works offline after first download.')}</td>
+    <td>${T('Menos preciso; sin hablantes; depende del equipo.', 'Less accurate; no speakers; hardware-dependent.')}</td></tr>`;
+  $('engines-table').innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${local}${PROVIDERS.map(p => `<tr>
+    <td>${p.name}<small>${p.model}</small></td><td>${tx(p.t.wer)}</td><td>${tx(p.t.speed)}</td><td>${p.t.langs}</td><td>${gl(p.t.gl)}</td>
+    <td>${tx(p.t.diar)}</td><td>${tx(p.t.price)}</td><td>${badge(p.eu)}<br>${tx(p.t.where)}</td><td>${tx(p.t.pro)}</td><td>${tx(p.t.con)}</td></tr>`).join('')}</tbody>`;
+}
+
+const CLOUD_ERRORS = {
+  AUTH: (p, e) => T(`${p.name} ha rechazado la clave (${e.status}). Comprueba que es correcta, que tiene saldo y permiso para transcripción${p.regions ? ' y que la región coincide con la de tu recurso' : ''}.`, `${p.name} rejected the key (${e.status}). Check it is correct, funded and allowed to transcribe${p.regions ? ', and that the region matches your resource' : ''}.`),
+  RATE: p => T(`${p.name} ha limitado las peticiones (429). Espera un minuto o revisa tu cuota.`, `${p.name} rate-limited the request (429). Wait a minute or check your quota.`),
+  TOO_BIG: p => T(`${p.name} considera el archivo demasiado grande. Divídelo en partes.`, `${p.name} says the file is too large. Split it.`),
+  NETWORK: p => T(`No se ha podido conectar con ${p.name}. Si tu conexión funciona, lo más probable es que este proveedor no permita llamadas directas desde el navegador (CORS) o que un bloqueador lo impida. Prueba con otro proveedor o con el modo local.`, `Could not reach ${p.name}. If your connection works, this provider most likely blocks direct browser calls (CORS), or a content blocker does. Try another provider or local mode.`),
+  LANG: p => T(`${p.name} no admite este idioma. Elige otro proveedor o el modo local.`, `${p.name} does not support this language. Choose another provider or local mode.`),
+  HTTP: (p, e) => T(`${p.name} ha devuelto un error (${e.status}): `, `${p.name} returned an error (${e.status}): `) + (e.detail || '').slice(0, 220),
+};
+
+async function runCloud() {
+  const p = curProvider(), key = $('cloud-key').value.trim();
+  if (!key) { setStatus(T('Introduce tu clave de API del proveedor elegido.', 'Enter your API key for the selected provider.'), 'error'); $('cloud-key').focus(); return; }
+  if (!$('cloud-consent').checked) { setStatus(T('Marca la casilla de confirmación: el audio va a salir de tu equipo.', 'Tick the confirmation box: audio is about to leave your device.'), 'error'); $('cloud-consent').focus(); return; }
+  saveKey();
+  chunks = []; $('result').value = ''; updateCount();
+  setBusy(true); setStatus('');
+  $('device-tag').textContent = '☁ ' + p.name + ' · ' + { yes: T('UE', 'EU'), opt: T('UE con condiciones', 'EU with conditions'), no: T('fuera de la UE', 'outside EU') }[euState()];
+  setBar(null, T('Preparando el envío…', 'Preparing upload…'));
+  cloudAbort = new AbortController();
+  const t0 = Date.now();
+  try {
+    const out = await transcribeCloud({
+      file: selectedFile, decode: () => decodeTo16k(selectedFile),
+      providerId: p.id, key, model: $('cloud-model').value, region: p.regions ? $('cloud-region').value : '',
+      language: $('language').value, diarize: $('cloud-diarize').checked, signal: cloudAbort.signal,
+      onEvent: m => {
+        if (m.type === 'stage' && m.stage === 'decode') setBar(null, STAGES.decode());
+        else if (m.type === 'stage') {
+          const label = m.blocks > 1
+            ? T(`Enviando y transcribiendo · bloque ${m.block} de ${m.blocks}`, `Uploading and transcribing · block ${m.block} of ${m.blocks}`)
+            : T('Enviando el audio y esperando la transcripción…', 'Uploading audio and waiting for the transcript…');
+          m.blocks > 1 ? setBar((m.position / m.duration) * 100, label) : setBar(null, label);
+        } else if (m.type === 'progress') {
+          chunks.push(...m.chunks); renderResult();
+          if (m.blocks > 1) setBar((m.position / m.duration) * 100);
+        }
+      },
+    });
+    chunks = out.chunks; renderResult();
+    setBusy(false);
+    const secs = (Date.now() - t0) / 1000;
+    const multi = out.blocks > 1 && chunks.some(c => c.speaker);
+    setStatus(chunks.length
+      ? T(`Listo con ${p.name}: ${out.duration ? fmtClock(out.duration) + ' de audio ' : ''}en ${fmtClock(secs)}. Revisa nombres, dosis y negaciones.`, `Done with ${p.name}: ${out.duration ? fmtClock(out.duration) + ' of audio ' : ''}in ${fmtClock(secs)}. Check names, doses and negations.`)
+        + (multi ? T(' El audio se envió en varios bloques: los números de hablante se reinician en cada bloque.', ' Audio was sent in several blocks: speaker numbers restart in each block.') : '')
+      : T('El proveedor no ha devuelto texto.', 'The provider returned no text.'), chunks.length ? 'ok' : '');
+    if (document.hidden) document.title = '✓ ' + T('Transcripción lista', 'Transcript ready');
+  } catch (e) {
+    if (e.name === 'AbortError') return;   // el botón Cancelar ya informa
+    console.error('[Scribe] API', e);
+    setBusy(false);
+    const msg = e.message === 'TOO_LONG' ? ERRORS.TOO_LONG() : e.message === 'DECODE' ? ERRORS.DECODE()
+      : CLOUD_ERRORS[e.code] ? CLOUD_ERRORS[e.code](p, e) : T('No se ha podido transcribir: ', 'Transcription failed: ') + (e.detail || e.message);
+    setStatus(msg + (chunks.length ? T(' Se conserva el texto obtenido hasta ahora.', ' Text so far has been kept.') : ''), 'error');
+  } finally { cloudAbort = null; }
+}
+
+// Estado inicial del motor (siempre se arranca en local salvo que se eligiera API)
+{
+  const savedP = load('scribe-cloud-provider');
+  selectProvider(provider(savedP) ? savedP : PROVIDERS[0].id, true);
+  if (load('scribe-engine') === 'cloud') document.querySelector('input[name=engine][value=cloud]').checked = true;
 }
 
 applyLang();

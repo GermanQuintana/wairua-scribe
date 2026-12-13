@@ -419,3 +419,29 @@ html.locked .studio,html.locked #live .live-grid,html.locked #work .diag{filter:
 .mobile-hint { margin-top: .8rem; line-height: 1.5; }
 .rec-save { margin-top: .6rem; }
 .seg label:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+
+/* ---------- Motor: API externa ---------- */
+.seg-2{grid-template-columns:1fr 1fr}
+.cloud-panel{display:grid;gap:14px;padding:16px;border-radius:16px;border:1px solid var(--line-2);background:rgba(0,0,0,.22)}
+.cloud-panel input[type=text],.cloud-panel input[type=password]{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);font-size:14px;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;min-width:0}
+.cloud-panel input:focus{outline:none;border-color:var(--cyan)}
+.cloud-panel .field small{margin-top:6px}
+.cloud-panel a{color:var(--cyan)}
+.cloud-toggles{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.cloud-where{padding:12px 14px;border-radius:12px;font-size:13px;border:1px solid rgba(255,154,133,.4);background:rgba(255,154,133,.07);color:#f3c9bf}
+.cloud-where[data-eu=yes]{border-color:rgba(127,224,176,.4);background:rgba(127,224,176,.06);color:#bfe9d3}
+.cloud-where[data-eu=opt]{border-color:rgba(255,207,122,.4);background:rgba(255,207,122,.06);color:#eed9ad}
+.cloud-where b{display:block;margin-bottom:4px;color:var(--text)}
+.cloud-where p{margin:0}
+.cloud-consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--text);cursor:pointer}
+.cloud-consent input{margin-top:3px;accent-color:var(--cyan);width:16px;height:16px;flex:none}
+.table-scroll{overflow-x:auto;margin:0 -6px 8px}
+.engines-table{min-width:980px}
+.engines-table td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
+.engines-table td small{display:block;font-weight:400;color:var(--dim);font-size:11.5px}
+.engines-table .eu{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:650;white-space:nowrap;margin-bottom:4px}
+.engines-table .eu-yes{background:rgba(127,224,176,.14);color:#7fe0b0}
+.engines-table .eu-opt{background:rgba(255,207,122,.14);color:#ffcf7a}
+.engines-table .eu-no{background:rgba(255,154,133,.14);color:#ff9a85}
+.engines-table .eu-local{background:rgba(34,193,241,.14);color:var(--cyan)}
+@media (max-width:640px){.seg-2{grid-template-columns:1fr}}

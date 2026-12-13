@@ -228,7 +228,44 @@
           <span class="db-dot"></span><span id="device-badge-text" data-es="Comprobando tu equipo…" data-en="Checking your device…">Comprobando tu equipo…</span><span class="db-link" data-es="Requisitos ↗" data-en="Requirements ↗">Requisitos ↗</span>
         </button>
         <div class="settings">
-          <fieldset class="seg">
+          <fieldset class="seg seg-2" id="engine-seg">
+            <legend data-es="Motor" data-en="Engine">Motor</legend>
+            <label><input type="radio" name="engine" value="local" checked><span><b data-es="Local" data-en="Local">Local</b><small data-es="En tu navegador · el audio no sale" data-en="In your browser · audio stays here">En tu navegador · el audio no sale</small></span></label>
+            <label><input type="radio" name="engine" value="cloud"><span><b data-es="API externa" data-en="External API">API externa</b><small data-es="Con tu clave · el audio sale del equipo" data-en="With your key · audio leaves the device">Con tu clave · el audio sale del equipo</small></span></label>
+          </fieldset>
+
+          <div class="cloud-panel" id="cloud-panel" hidden>
+            <div class="field-row">
+              <label class="field"><span data-es="Proveedor" data-en="Provider">Proveedor</span>
+                <select id="cloud-provider"></select>
+              </label>
+              <label class="field"><span data-es="Modelo (editable)" data-en="Model (editable)">Modelo (editable)</span>
+                <input type="text" id="cloud-model" spellcheck="false" autocomplete="off" autocapitalize="off">
+              </label>
+            </div>
+            <label class="field" id="cloud-region-field" hidden><span data-es="Región del servidor" data-en="Server region">Región del servidor</span>
+              <select id="cloud-region"></select>
+              <small class="fine" id="cloud-region-note"></small>
+            </label>
+            <label class="field"><span data-es="Tu clave de API" data-en="Your API key">Tu clave de API</span>
+              <input type="password" id="cloud-key" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="••••••••">
+              <small class="fine"><span id="cloud-key-hint"></span> · <a id="cloud-key-url" target="_blank" rel="noopener noreferrer" data-es="Conseguir una clave ↗" data-en="Get a key ↗">Conseguir una clave ↗</a></small>
+            </label>
+            <div class="cloud-toggles">
+              <label class="toggle"><input type="checkbox" id="cloud-remember"><span></span><em data-es="Recordar la clave en este navegador" data-en="Remember the key in this browser">Recordar la clave en este navegador</em></label>
+              <label class="toggle" id="cloud-diar-wrap"><input type="checkbox" id="cloud-diarize" checked><span></span><em data-es="Distinguir hablantes" data-en="Tell speakers apart">Distinguir hablantes</em></label>
+              <button type="button" class="chip" id="cloud-forget" data-es="Borrar claves guardadas" data-en="Delete saved keys">Borrar claves guardadas</button>
+            </div>
+            <div class="cloud-where" id="cloud-where" data-eu="no" role="note">
+              <b id="cloud-where-title"></b>
+              <p id="cloud-where-text"></p>
+            </div>
+            <label class="cloud-consent"><input type="checkbox" id="cloud-consent">
+              <span id="cloud-consent-text"></span></label>
+            <p class="fine" data-es="Wairua solo hace de interfaz: tu navegador habla directamente con el proveedor. Ni el audio ni la clave pasan por nuestros servidores. El coste de la API lo factura el proveedor en tu cuenta." data-en="Wairua is only the interface: your browser talks straight to the provider. Neither audio nor key touches our servers. API usage is billed by the provider to your account.">Wairua solo hace de interfaz: tu navegador habla directamente con el proveedor. Ni el audio ni la clave pasan por nuestros servidores. El coste de la API lo factura el proveedor en tu cuenta.</p>
+          </div>
+
+          <fieldset class="seg" id="local-models">
             <legend data-es="Modelo" data-en="Model">Modelo</legend>
             <label><input type="radio" name="model" value="onnx-community/whisper-tiny"><span><b>Tiny</b><small data-es="Rápido · ~40 MB" data-en="Fast · ~40 MB">Rápido · ~40 MB</small></span></label>
             <label><input type="radio" name="model" value="onnx-community/whisper-base" checked><span><b>Base</b><small data-es="Equilibrado · ~80 MB" data-en="Balanced · ~80 MB">Equilibrado · ~80 MB</small></span></label>
@@ -245,7 +282,7 @@
                 <option value="auto" data-es="Detectar automáticamente" data-en="Auto-detect">Detectar automáticamente</option>
               </select>
             </label>
-            <label class="field"><span data-es="Procesador" data-en="Processor">Procesador</span>
+            <label class="field" id="processor-field"><span data-es="Procesador" data-en="Processor">Procesador</span>
               <select id="processor">
                 <option value="auto" data-es="Automático (GPU si es posible)" data-en="Automatic (GPU if possible)">Automático (GPU si es posible)</option>
                 <option value="webgpu" data-es="Solo GPU (WebGPU)" data-en="GPU only (WebGPU)">Solo GPU (WebGPU)</option>
@@ -286,6 +323,18 @@
         <p class="clinical-note" data-es="⚕ Revisa siempre nombres de fármacos, dosis, cifras y negaciones antes de incorporar el texto a la historia clínica." data-en="⚕ Always check drug names, doses, figures and negations before adding the text to a medical record.">⚕ Revisa siempre nombres de fármacos, dosis, cifras y negaciones antes de incorporar el texto a la historia clínica.</p>
       </div>
     </div>
+
+    <details class="diag engines" id="engines">
+      <summary data-es="Comparativa de motores: local frente a APIs externas (precisión, idiomas, hablantes y dónde están los servidores)" data-en="Engine comparison: local vs external APIs (accuracy, languages, speakers and server location)">Comparativa de motores: local frente a APIs externas (precisión, idiomas, hablantes y dónde están los servidores)</summary>
+      <div class="diag-body">
+        <div class="table-scroll"><table class="dlg-table engines-table" id="engines-table"></table></div>
+        <div class="diag-help">
+          <p data-es="<b>Cómo leer el error:</b> la columna «Error» es el índice AA-WER de Artificial Analysis (diciembre de 2026): porcentaje de palabras equivocadas en tres colecciones de audio <b>en inglés</b>. Sirve para ordenar los modelos, no para predecir el resultado en una consulta veterinaria en español o gallego, con ruido, ladridos y nombres de fármacos. En pruebas independientes con audio más difícil, los mismos modelos fallan entre 2 y 3 veces más." data-en="<b>Reading the error:</b> “Error” is Artificial Analysis’ AA-WER index (December 2026): share of wrong words on three <b>English</b> audio sets. It ranks models; it does not predict results in a veterinary consultation in Spanish or Galician with noise, barking and drug names. On harder independent tests the same models make 2–3 times more errors."><b>Cómo leer el error:</b> la columna «Error» es el índice AA-WER de Artificial Analysis.</p>
+          <p data-es="<b>Protección de datos:</b> con una API externa, tu clínica es la responsable del tratamiento y el proveedor es tu encargado: necesitas su contrato de encargo (DPA) y, si procesa fuera de la UE, una base válida para la transferencia. Si no lo tienes resuelto, usa el modo local." data-en="<b>Data protection:</b> with an external API your practice is the controller and the provider is your processor: you need its data-processing agreement and, if it processes outside the EU, a valid transfer basis. If that is not sorted, use local mode."><b>Protección de datos:</b> con una API externa, tu clínica es la responsable del tratamiento.</p>
+          <p class="fine" data-es="Precios, idiomas y regiones comprobados el 13 de diciembre de 2026 en la documentación de cada proveedor; cambian a menudo. «—» significa que no hay dato público fiable." data-en="Prices, languages and regions checked on 13 December 2026 against each provider’s documentation; they change often. “—” means no reliable public figure.">Precios, idiomas y regiones comprobados el 13 de diciembre de 2026.</p>
+        </div>
+      </div>
+    </details>
 
     <details class="diag">
       <summary data-es="Diagnóstico del dispositivo y solución de problemas" data-en="Device diagnostics and troubleshooting">Diagnóstico del dispositivo y solución de problemas</summary>
@@ -543,6 +592,7 @@
       </article>
     </div>
     <p class="honest" data-es="<b>Con transparencia:</b> en el primer uso el modelo se descarga de Hugging Face, que ve tu dirección IP como en cualquier descarga, pero nunca tu audio. La seguridad final depende también de tu equipo: mantén el sistema actualizado y revisa las extensiones del navegador que tienes instaladas." data-en="<b>To be transparent:</b> on first use the model is downloaded from Hugging Face, which sees your IP address as with any download, but never your audio. Final security also depends on your device: keep your system updated and review your browser extensions."><b>Con transparencia:</b> en el primer uso el modelo se descarga de Hugging Face, que ve tu dirección IP como en cualquier descarga, pero nunca tu audio. La seguridad final depende también de tu equipo: mantén el sistema actualizado y revisa las extensiones del navegador que tienes instaladas.</p>
+    <p class="honest" data-es="<b>Modo «API externa» (opcional):</b> si lo eliges, el audio <b>sí sale de tu equipo</b> hacia el proveedor que selecciones, con tu propia clave. Antes de enviar nada, el estudio te indica dónde están sus servidores (UE o fuera de la UE) y te pide confirmación. Wairua no recibe ni el audio ni la clave." data-en="<b>“External API” mode (optional):</b> if you choose it, audio <b>does leave your device</b> for the provider you select, using your own key. Before anything is sent, the studio tells you where its servers are (EU or outside the EU) and asks you to confirm. Wairua receives neither audio nor key."><b>Modo «API externa» (opcional):</b> si lo eliges, el audio <b>sí sale de tu equipo</b> hacia el proveedor que selecciones, con tu propia clave. Antes de enviar nada, el estudio te indica dónde están sus servidores (UE o fuera de la UE) y te pide confirmación. Wairua no recibe ni el audio ni la clave.</p>
   </section>
 
   <!-- ============ TECNOLOGÍA ============ -->
@@ -603,11 +653,13 @@
 <dialog class="legal" id="dlg-privacy">
   <button class="dlg-close" type="button" aria-label="Cerrar">✕</button>
   <h2>Política de privacidad</h2>
-  <p class="fine">Última actualización: 14 de noviembre de 2026 · <span lang="en">Legal texts are provided in Spanish.</span></p>
+  <p class="fine">Última actualización: 13 de diciembre de 2026 · <span lang="en">Legal texts are provided in Spanish.</span></p>
   <h3>Responsable</h3>
   <p>Wairua Veterinary Precision Medicine, S.L.U. · CIF: [pendiente] · Domicilio: [pendiente] · Contacto: <a href="mailto:gerqd79@gmail.com">gerqd79@gmail.com</a>.</p>
   <h3>Qué datos tratamos</h3>
-  <p><b>Ninguno de tu audio ni de tus transcripciones.</b> El archivo o la grabación se procesan íntegramente en tu navegador y no se envían a Wairua ni a terceros. El texto solo existe en tu pantalla hasta que lo copias, lo descargas o cierras la página.</p>
+  <p><b>Ninguno de tu audio ni de tus transcripciones.</b> En el modo local (el predeterminado), el archivo o la grabación se procesan íntegramente en tu navegador y no se envían a Wairua ni a terceros. El texto solo existe en tu pantalla hasta que lo copias, lo descargas o cierras la página.</p>
+  <h3>Modo «API externa» (opcional)</h3>
+  <p>Si activas este modo e introduces tu propia clave, tu navegador envía el audio <b>directamente</b> al proveedor que elijas (Microsoft, Mistral, Google, xAI, ElevenLabs, OpenAI, Cohere o Groq). Wairua no interviene en esa comunicación, no recibe el audio ni la clave y no es encargado del tratamiento. La relación es entre tú y el proveedor: se rige por sus condiciones y su contrato de encargo, y puede implicar tratamiento fuera de la Unión Europea, como indica el estudio antes de cada envío. La clave se guarda solo en tu navegador: durante la sesión o, si lo marcas, hasta que la borres.</p>
   <p>Wairua Scribe no tiene cuentas de usuario, formularios ni analítica. Si nos escribes por correo electrónico, trataremos tu dirección y tu mensaje solo para responderte (base jurídica: tu consentimiento y nuestro interés legítimo en atender consultas), y los conservaremos el tiempo necesario para ello.</p>
   <h3>Terceros que intervienen</h3>
   <ul>
@@ -630,6 +682,7 @@
     <tbody>
       <tr><td><code>scribe-lang</code></td><td>localStorage</td><td>Recordar el idioma elegido (ES/EN)</td><td>Hasta que lo borres</td></tr>
       <tr><td><code>scribe-cookies-ok</code></td><td>localStorage</td><td>No volver a mostrar este aviso</td><td>Hasta que lo borres</td></tr>
+      <tr><td><code>scribe-key-*</code>, <code>scribe-cloud-*</code></td><td>sessionStorage / localStorage</td><td>Solo en el modo «API externa»: tu clave y tus preferencias de proveedor</td><td>La sesión, o hasta que la borres si marcas «Recordar»</td></tr>
       <tr><td><code>transformers-cache</code></td><td>Cache Storage</td><td>Guardar los modelos descargados para no repetir la descarga</td><td>Hasta que lo borres</td></tr>
     </tbody>
   </table>
@@ -640,7 +693,8 @@
   <button class="dlg-close" type="button" aria-label="Cerrar">✕</button>
   <h2>Seguridad</h2>
   <ul>
-    <li><b>Procesamiento local:</b> el audio nunca sale del navegador. La transcripción se ejecuta en un Web Worker aislado.</li>
+    <li><b>Procesamiento local:</b> en el modo local el audio nunca sale del navegador. La transcripción se ejecuta en un Web Worker aislado.</li>
+    <li><b>Modo «API externa»:</b> solo se activa si tú lo eliges. El audio viaja cifrado (HTTPS) desde tu navegador al proveedor, sin pasar por Wairua. Tu clave se guarda únicamente en este navegador; cualquier persona o extensión con acceso a él podría leerla, así que usa una clave con límite de gasto y bórrala en equipos compartidos.</li>
     <li><b>Sin almacenamiento en servidor:</b> no hay base de datos, cuentas ni copias de tus transcripciones.</li>
     <li><b>Conexión segura:</b> la aplicación solo funciona en HTTPS o en <code>localhost</code>, como exigen los navegadores para usar la GPU y el micrófono.</li>
     <li><b>Dependencias:</b> la biblioteca de transcripción y su motor se sirven desde este mismo sitio; el modelo se descarga de Hugging Face por HTTPS.</li>
