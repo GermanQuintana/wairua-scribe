@@ -51,6 +51,7 @@ Abre **http://localhost:8000**. No abras `index.html` con doble clic: con `file:
 Además del modo local (WebGPU/CPU), el estudio permite transcribir con APIs de terceros usando **la clave del propio usuario**. La web solo es interfaz: el navegador llama directamente al proveedor; ni el audio ni la clave pasan por Wairua.
 
 - **Proveedores** (`cloud.js`): Microsoft MAI-Transcribe 2.5 (Azure), Mistral Voxtral, Google Gemini Transcribe 1, xAI Grok STT 2.0, ElevenLabs Scribe, OpenAI GPT-Transcribe, Cohere Transcribe 2 y Whisper large-v3 (Groq). El identificador de modelo es editable desde la interfaz.
+- **Estado por proveedor:** cada entrada de `PROVIDERS` en `cloud.js` lleva `status: 'ok' | 'test' | 'off'` (Disponible / En pruebas / No disponible) y, opcionalmente, `statusNote: { es, en }` con el motivo. El selector y la tabla lo muestran; `'off'` aparece desactivado. Ahora mismo todos están en `'test'`: pásalos a `'ok'` u `'off'` según se prueben.
 - **Aviso de ubicación:** antes de enviar se muestra si el audio se procesa en la UE, fuera, o «UE con condiciones», y hay que marcar una casilla de confirmación (se desmarca al cambiar de proveedor o región).
 - **Hablantes:** si el proveedor diariza, el texto sale por turnos («Hablante 1: …») y el SRT lleva la etiqueta.
 - **Archivos grandes o formatos no admitidos:** se convierten a WAV 16 kHz y se envían en bloques cortados en silencios. Entre bloques los números de hablante no se conservan.

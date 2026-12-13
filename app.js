@@ -1,6 +1,6 @@
 // Wairua Scribe — interfaz
 import { getSharedEngine } from './live-engine.js';
-import { PROVIDERS, provider, transcribeCloud } from './cloud.js';
+import { PROVIDERS, STATUS, provider, transcribeCloud } from './cloud.js';
 const $ = id => document.getElementById(id);
 const $$ = sel => [...document.querySelectorAll(sel)];
 
@@ -787,7 +787,8 @@ const store = (k, v, persist) => {
   } catch {}
 };
 const load = k => { try { return sessionStorage.getItem(k) ?? localStorage.getItem(k) ?? ''; } catch { return ''; } };
-const curProvider = () => provider($('cloud-provider').value) || PROVIDERS[0];
+const firstUsable = () => PROVIDERS.find(p => p.status === 'ok') || PROVIDERS.find(p => p.status !== 'off') || PROVIDERS[0];
+const curProvider = () => provider($('cloud-provider').value) || firstUsable();
 const curRegion = () => { const p = curProvider(); return p.regions?.find(r => r.v === $('cloud-region').value) || p.regions?.[0] || null; };
 // ¿Se procesa en la UE con la configuración actual? 'yes' | 'opt' | 'no'
 function euState() {
@@ -796,10 +797,20 @@ function euState() {
   return p.eu;
 }
 
-$('cloud-provider').innerHTML = PROVIDERS.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
 
 function refreshCloud() {
+  // lista de proveedores con su estado de verificación
+  const sel = $('cloud-provider'), keepP = sel.value;
+  const mark = { ok: '✓', test: '◐', off: '✕' };
+  sel.innerHTML = PROVIDERS.map(q => `<option value="${q.id}"${q.status === 'off' ? ' disabled' : ''}>${mark[q.status]} ${q.name} · ${STATUS[q.status][lang]}</option>`).join('');
+  sel.value = provider(keepP) && provider(keepP).status !== 'off' ? keepP : firstUsable().id;
   const cloud = engine() === 'cloud', p = curProvider();
+  $('cloud-status').dataset.status = p.status;
+  $('cloud-status').textContent = {
+    ok: T('✓ Comprobado: funciona desde el navegador.', '✓ Verified: works from the browser.'),
+    test: T('◐ En pruebas: integrado según la documentación del proveedor, aún sin comprobar con una clave real. Si falla, verás el motivo y puedes escribirnos.', '◐ In testing: built from the provider’s documentation, not yet verified with a real key. If it fails you will see why and can write to us.'),
+    off: T('✕ No disponible por ahora.', '✕ Not available for now.'),
+  }[p.status] + (p.statusNote ? ' ' + p.statusNote[lang] : '');
   $('cloud-panel').hidden = !cloud;
   $('local-models').hidden = cloud;
   $('processor-field').hidden = cloud;
@@ -830,7 +841,7 @@ function refreshCloud() {
 }
 
 function selectProvider(id, keepConsent) {
-  if (provider(id)) $('cloud-provider').value = id;
+  if (provider(id) && provider(id).status !== 'off') $('cloud-provider').value = id;
   const p = curProvider();
   $('cloud-region').value = '';
   $('cloud-model').value = load('scribe-cloud-model-' + p.id) || p.model;
@@ -864,14 +875,14 @@ function renderEngines() {
   const gl = v => v === true ? T('Sí', 'Yes') : v === false ? 'No' : T('Sin confirmar', 'Unconfirmed');
   const badge = e => `<span class="eu eu-${e}">${{ yes: T('UE', 'EU'), opt: T('UE con condiciones', 'EU with conditions'), no: T('Fuera de la UE', 'Outside EU'), local: T('No sale del equipo', 'Stays on device') }[e]}</span>`;
   const head = [T('Motor', 'Engine'), T('Error (AA-WER)', 'Error (AA-WER)'), T('Velocidad', 'Speed'), T('Idiomas', 'Languages'), T('Gallego', 'Galician'), T('Hablantes', 'Speakers'), T('Precio', 'Price'), T('Dónde se procesa', 'Where it runs'), T('A favor', 'Pros'), T('En contra', 'Cons')];
-  const local = `<tr><td>Whisper tiny · base · small<small>${T('Local, en este navegador', 'Local, in this browser')}</small></td>
+  const local = `<tr><td>Whisper tiny · base · small<small>${T('Local, en este navegador', 'Local, in this browser')}</small><span class="st st-ok">${STATUS.ok[lang]}</span></td>
     <td>${T('Mayor que las APIs', 'Higher than APIs')}</td>
     <td>${T('Según tu GPU', 'Depends on your GPU')}</td><td>99</td><td>${T('Sí', 'Yes')}</td><td>No</td><td>${T('Gratis', 'Free')}</td>
     <td>${badge('local')}<br>${T('En tu equipo. Solo se descarga el modelo la primera vez.', 'On your device. Only the model is downloaded once.')}</td>
     <td>${T('Privacidad total; sin cuentas ni coste; funciona sin conexión tras la primera descarga.', 'Full privacy; no accounts or cost; works offline after first download.')}</td>
     <td>${T('Menos preciso; sin hablantes; depende del equipo.', 'Less accurate; no speakers; hardware-dependent.')}</td></tr>`;
   $('engines-table').innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${local}${PROVIDERS.map(p => `<tr>
-    <td>${p.name}<small>${p.model}</small></td><td>${tx(p.t.wer)}</td><td>${tx(p.t.speed)}</td><td>${p.t.langs}</td><td>${gl(p.t.gl)}</td>
+    <td>${p.name}<small>${p.model}</small><span class="st st-${p.status}">${STATUS[p.status][lang]}</span></td><td>${tx(p.t.wer)}</td><td>${tx(p.t.speed)}</td><td>${p.t.langs}</td><td>${gl(p.t.gl)}</td>
     <td>${tx(p.t.diar)}</td><td>${tx(p.t.price)}</td><td>${badge(p.eu)}<br>${tx(p.t.where)}</td><td>${tx(p.t.pro)}</td><td>${tx(p.t.con)}</td></tr>`).join('')}</tbody>`;
 }
 

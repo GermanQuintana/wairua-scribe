@@ -457,4 +457,11 @@ html.locked .studio,html.locked #live .live-grid,html.locked #work .diag{filter:
 .engines-table .eu-opt{background:rgba(255,207,122,.14);color:#ffcf7a}
 .engines-table .eu-no{background:rgba(255,154,133,.14);color:#ff9a85}
 .engines-table .eu-local{background:rgba(34,193,241,.14);color:var(--cyan)}
+.cloud-status{margin:-4px 0 0;font-size:12.5px;color:#ffcf7a}
+.cloud-status[data-status=ok]{color:#7fe0b0}
+.cloud-status[data-status=off]{color:#ff9a85}
+.engines-table .st{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:650}
+.st-ok{background:rgba(127,224,176,.14);color:#7fe0b0}
+.st-test{background:rgba(255,207,122,.14);color:#ffcf7a}
+.st-off{background:rgba(255,154,133,.14);color:#ff9a85}
 @media (max-width:640px){.seg-2{grid-template-columns:1fr}}

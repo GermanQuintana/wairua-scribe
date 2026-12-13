@@ -25,7 +25,7 @@ export class CloudError extends Error {
    ============================================================ */
 export const PROVIDERS = [
   {
-    id: 'azure', name: 'Microsoft MAI-Transcribe', model: 'MAI-Transcribe-2.5',
+    id: 'azure', status: 'test', name: 'Microsoft MAI-Transcribe', model: 'MAI-Transcribe-2.5',
     keyUrl: 'https://portal.azure.com', keyHint: 'Clave del recurso Azure Speech / Foundry',
     regions: [
       { v: 'westeurope', es: 'West Europe · Países Bajos (UE)', en: 'West Europe · Netherlands (EU)', eu: true },
@@ -43,7 +43,7 @@ export const PROVIDERS = [
       con: { es: 'Exige cuenta Azure y crear un recurso; versión preliminar (dic. 2026).', en: 'Needs an Azure account and resource; public preview (Dec 2026).' } },
   },
   {
-    id: 'mistral', name: 'Mistral Voxtral Transcribe', model: 'voxtral-mini-latest',
+    id: 'mistral', status: 'test', name: 'Mistral Voxtral Transcribe', model: 'voxtral-mini-latest',
     keyUrl: 'https://console.mistral.ai', keyHint: 'Clave de La Plateforme',
     eu: 'opt', diar: true, accept: /\.(wav|mp3|m4a|flac|ogg)$/i, maxBytes: 500 * MB, chunkMin: 30,
     t: { wer: '2,1–2,2 %', speed: '≈70–80×', langs: '53', gl: null, price: '≈0,21 $/h',
@@ -53,7 +53,7 @@ export const PROVIDERS = [
       con: { es: 'Las marcas de tiempo no admiten fijar el idioma (se detecta solo). Gallego sin confirmar.', en: 'Timestamps cannot be combined with a fixed language (auto-detected). Galician unconfirmed.' } },
   },
   {
-    id: 'gemini', name: 'Google Gemini Transcribe', model: 'gemini-transcribe-1',
+    id: 'gemini', status: 'test', name: 'Google Gemini Transcribe', model: 'gemini-transcribe-1',
     keyUrl: 'https://aistudio.google.com/apikey', keyHint: 'Clave de Google AI Studio',
     eu: 'no', diar: true, accept: /\.(wav|mp3|flac|ogg|aac)$/i, maxBytes: 12 * MB, chunkMin: 5,
     t: { wer: '2,18 %', speed: '—', langs: '93', gl: null, price: '≈0,19 $/h',
@@ -63,7 +63,7 @@ export const PROVIDERS = [
       con: { es: 'Sin residencia en la UE con clave simple; aquí se envía en bloques de 5 min.', en: 'No EU residency with a plain key; sent here in 5-min blocks.' } },
   },
   {
-    id: 'xai', name: 'xAI Grok Speech to Text', model: 'grok-voice-transcribe-2.0',
+    id: 'xai', status: 'test', name: 'xAI Grok Speech to Text', model: 'grok-voice-transcribe-2.0',
     keyUrl: 'https://console.x.ai', keyHint: 'Clave de la consola de xAI',
     eu: 'no', diar: true, accept: /\.(wav|mp3|m4a|flac|ogg|opus|webm|mp4)$/i, maxBytes: 450 * MB, chunkMin: 30,
     t: { wer: '2,29 %', speed: '≈175×', langs: '38', gl: null, price: '≈0,10 $/h',
@@ -73,7 +73,7 @@ export const PROVIDERS = [
       con: { es: 'Fuera de la UE. xAI desaconseja usar la clave desde el navegador: puede bloquearlo (CORS).', en: 'Outside the EU. xAI advises against browser-side keys: it may be blocked (CORS).' } },
   },
   {
-    id: 'elevenlabs', name: 'ElevenLabs Scribe', model: 'scribe_v2',
+    id: 'elevenlabs', status: 'test', name: 'ElevenLabs Scribe', model: 'scribe_v2',
     keyUrl: 'https://elevenlabs.io/app/settings/api-keys', keyHint: 'Clave de ElevenLabs',
     eu: 'opt', diar: true, accept: /\.(wav|mp3|m4a|flac|ogg|opus|webm|mp4|aac)$/i, maxBytes: 1000 * MB, chunkMin: 30,
     t: { wer: '2,18 % (v3: 1,95 %)', speed: '≈85×', langs: '90+', gl: null, price: '≈0,20–0,22 $/h',
@@ -83,7 +83,7 @@ export const PROVIDERS = [
       con: { es: 'Fuera de la UE salvo Enterprise.', en: 'Outside the EU unless Enterprise.' } },
   },
   {
-    id: 'openai', name: 'OpenAI GPT-Transcribe', model: 'gpt-transcribe',
+    id: 'openai', status: 'test', name: 'OpenAI GPT-Transcribe', model: 'gpt-transcribe',
     keyUrl: 'https://platform.openai.com/api-keys', keyHint: 'Clave de la plataforma de OpenAI',
     regions: [
       { v: 'api.openai.com', es: 'Global (EE. UU.)', en: 'Global (USA)', eu: false },
@@ -98,7 +98,7 @@ export const PROVIDERS = [
       con: { es: 'Sin marcas de tiempo (aquí: una por bloque de 5 min); 25 MB por archivo; menos preciso que los anteriores. whisper-1 y gpt-4o-transcribe se retiran en febrero de 2027.', en: 'No timestamps (here: one per 5-min block); 25 MB per file; less accurate than the above. whisper-1 and gpt-4o-transcribe retire in Feb 2027.' } },
   },
   {
-    id: 'cohere', name: 'Cohere Transcribe 2', model: 'cohere-transcribe-2.0',
+    id: 'cohere', status: 'test', name: 'Cohere Transcribe 2', model: 'cohere-transcribe-2.0',
     keyUrl: 'https://dashboard.cohere.com/api-keys', keyHint: 'Clave de Cohere (la de prueba es gratuita, con límites)',
     eu: 'no', diar: false, noTs: true, only: ['es', 'pt', 'en'], accept: /\.(wav|mp3|flac|ogg)$/i, maxBytes: 24 * MB, chunkMin: 5,
     t: { wer: '4,39 %*', speed: '—', langs: '14', gl: false, price: { es: 'Gratis con límites', en: 'Free, rate-limited' },
@@ -108,7 +108,7 @@ export const PROVIDERS = [
       con: { es: 'Sin diarización; 14 idiomas (ni gallego ni catalán); 25 MB por archivo. *Cifra de otra prueba (Open ASR Leaderboard), no comparable con las demás.', en: 'No diarization; 14 languages (no Galician or Catalan); 25 MB per file. *Different benchmark (Open ASR Leaderboard), not comparable.' } },
   },
   {
-    id: 'groq', name: 'Whisper large-v3 (Groq)', model: 'whisper-large-v3-turbo',
+    id: 'groq', status: 'test', name: 'Whisper large-v3 (Groq)', model: 'whisper-large-v3-turbo',
     keyUrl: 'https://console.groq.com/keys', keyHint: 'Clave de Groq',
     eu: 'no', diar: false, accept: /\.(wav|mp3|m4a|flac|ogg|webm|mp4)$/i, maxBytes: 24 * MB, chunkMin: 8,
     t: { wer: '—', speed: { es: 'Muy alta', en: 'Very high' }, langs: '99', gl: true, price: { es: 'Bajo (ver tarifa)', en: 'Low (see pricing)' },
@@ -119,6 +119,17 @@ export const PROVIDERS = [
   },
 ];
 export const provider = id => PROVIDERS.find(p => p.id === id);
+
+// Estado de verificación de cada proveedor. Se cambia a mano en el campo
+// `status` de arriba según se vaya probando con claves reales:
+//   'ok'   → comprobado: funciona desde el navegador
+//   'test' → integrado pero sin comprobar (se puede elegir, con aviso)
+//   'off'  → no disponible (aparece en la lista, desactivado); motivo en `statusNote`
+export const STATUS = {
+  ok: { es: 'Disponible', en: 'Available' },
+  test: { es: 'En pruebas', en: 'In testing' },
+  off: { es: 'No disponible', en: 'Not available' },
+};
 
 /* ============================================================
    Utilidades de audio
@@ -327,7 +338,7 @@ function speakerNamer() {
  */
 export async function transcribeCloud(a) {
   const p = provider(a.providerId);
-  if (!p) throw new CloudError('NO_PROVIDER');
+  if (!p || p.status === 'off') throw new CloudError('NO_PROVIDER');
   const lang = LANG[a.language] ?? null;
   if (p.only && lang && !p.only.includes(lang)) throw new CloudError('LANG', a.language);
   const o = { key: a.key.trim(), model: (a.model || p.model).trim(), region: a.region, lang, diarize: !!a.diarize && (p.diar || /diarize/.test(a.model || '')), signal: a.signal };
