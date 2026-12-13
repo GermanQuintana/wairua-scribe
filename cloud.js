@@ -76,7 +76,7 @@ export const PROVIDERS = [
     id: 'elevenlabs', name: 'ElevenLabs Scribe', model: 'scribe_v2',
     keyUrl: 'https://elevenlabs.io/app/settings/api-keys', keyHint: 'Clave de ElevenLabs',
     eu: 'opt', diar: true, accept: /\.(wav|mp3|m4a|flac|ogg|opus|webm|mp4|aac)$/i, maxBytes: 1000 * MB, chunkMin: 30,
-    t: { wer: '2,18 % (v2) · 1,95 % (v3)', speed: '≈85×', langs: '90+', gl: null, price: '≈0,20–0,22 $/h',
+    t: { wer: '2,18 % (v3: 1,95 %)', speed: '≈85×', langs: '90+', gl: null, price: '≈0,20–0,22 $/h',
       diar: { es: 'Sí, hasta 32 voces', en: 'Yes, up to 32 voices' },
       where: { es: 'EE. UU. por defecto. Residencia en la UE solo en el plan Enterprise.', en: 'USA by default. EU residency on the Enterprise plan only.' },
       pro: { es: 'La mejor diarización publicada; marca eventos (risas, ruidos); términos clave.', en: 'Best published diarization; tags audio events; key terms.' },

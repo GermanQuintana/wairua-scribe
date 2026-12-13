@@ -865,7 +865,7 @@ function renderEngines() {
   const badge = e => `<span class="eu eu-${e}">${{ yes: T('UE', 'EU'), opt: T('UE con condiciones', 'EU with conditions'), no: T('Fuera de la UE', 'Outside EU'), local: T('No sale del equipo', 'Stays on device') }[e]}</span>`;
   const head = [T('Motor', 'Engine'), T('Error (AA-WER)', 'Error (AA-WER)'), T('Velocidad', 'Speed'), T('Idiomas', 'Languages'), T('Gallego', 'Galician'), T('Hablantes', 'Speakers'), T('Precio', 'Price'), T('Dónde se procesa', 'Where it runs'), T('A favor', 'Pros'), T('En contra', 'Cons')];
   const local = `<tr><td>Whisper tiny · base · small<small>${T('Local, en este navegador', 'Local, in this browser')}</small></td>
-    <td>${T('Mayor que las APIs; baja al subir de modelo', 'Higher than APIs; drops with bigger models')}</td>
+    <td>${T('Mayor que las APIs', 'Higher than APIs')}</td>
     <td>${T('Según tu GPU', 'Depends on your GPU')}</td><td>99</td><td>${T('Sí', 'Yes')}</td><td>No</td><td>${T('Gratis', 'Free')}</td>
     <td>${badge('local')}<br>${T('En tu equipo. Solo se descarga el modelo la primera vez.', 'On your device. Only the model is downloaded once.')}</td>
     <td>${T('Privacidad total; sin cuentas ni coste; funciona sin conexión tras la primera descarga.', 'Full privacy; no accounts or cost; works offline after first download.')}</td>
