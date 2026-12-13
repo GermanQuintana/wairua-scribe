@@ -51,7 +51,7 @@
 .stage:fullscreen{border-radius:0;border:0;aspect-ratio:auto;--cap:clamp(30px,4.2vw,72px)}
 
 .transcript{padding:22px}
-.log{height:300px;overflow:auto;padding:6px 4px 6px 0;font-size:15px;line-height:1.7;color:#dfeaf2;scroll-behavior:smooth}
+.log{height:300px;overflow:auto;padding:6px 4px 6px 0;font-size:15px;line-height:1.7;color:var(--text2,#dfeaf2);scroll-behavior:smooth}
 .log p{margin:0 0 6px;display:flex;gap:12px}
 .log time{flex:none;font-variant-numeric:tabular-nums;font-size:12px;color:var(--dim);padding-top:3px;min-width:46px}
 .log.no-ts time{display:none}
@@ -67,7 +67,7 @@
 .step-label:first-child{margin-top:0}
 .step-label span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--cyan);color:var(--ink);font-size:11px;letter-spacing:0}
 .src-cards{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:14px}
-.src-card{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.22);text-align:left;transition:border-color .3s,background .3s,box-shadow .3s,transform .3s var(--ease)}
+.src-card{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--well,rgba(0,0,0,.22));text-align:left;transition:border-color .3s,background .3s,box-shadow .3s,transform .3s var(--ease)}
 .src-card:hover{border-color:var(--line-2);transform:translateX(2px)}
 .src-card svg{width:24px;height:24px;fill:none;stroke:var(--cyan);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;grid-row:span 2;margin:0}
 .src-card b{font-size:14px;font-weight:600}

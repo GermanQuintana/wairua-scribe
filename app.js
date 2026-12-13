@@ -65,6 +65,7 @@ function applyLang() {
   });
   $$('[data-es-ph]').forEach(el => el.placeholder = el.dataset[lang + 'Ph']);
   $('lang').textContent = lang === 'es' ? 'EN' : 'ES';
+  paintTheme();
   splitTitle();
   if (selectedFile) showFile(selectedFile);
   runDiagnostics();
@@ -75,6 +76,27 @@ $('lang').addEventListener('click', () => {
   lang = lang === 'es' ? 'en' : 'es';
   localStorage.setItem('scribe-lang', lang);
   applyLang();
+});
+
+/* ============================================================
+   Modo día / modo noche (por defecto sigue al sistema)
+   ============================================================ */
+function paintTheme() {
+  const light = document.documentElement.dataset.theme === 'light';
+  $('theme').textContent = light ? '☾' : '☀';
+  $('theme').title = light ? T('Cambiar a modo noche', 'Switch to night mode') : T('Cambiar a modo día', 'Switch to day mode');
+  $('theme').setAttribute('aria-label', $('theme').title);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', light ? '#f2f5f8' : '#05090f');
+}
+$('theme').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('scribe-theme', next); } catch {}
+  paintTheme();
+});
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', e => {
+  try { if (localStorage.getItem('scribe-theme')) return; } catch {}
+  document.documentElement.dataset.theme = e.matches ? 'light' : 'dark'; paintTheme();
 });
 
 /* ============================================================
