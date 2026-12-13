@@ -419,3 +419,49 @@ html.locked .studio,html.locked #live .live-grid,html.locked #work .diag{filter:
 .mobile-hint { margin-top: .8rem; line-height: 1.5; }
 .rec-save { margin-top: .6rem; }
 .seg label:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+
+/* ---------- Motor: API externa ---------- */
+.seg-2{grid-template-columns:1fr 1fr}
+.cloud-panel{display:grid;gap:14px;padding:16px;border-radius:16px;border:1px solid var(--line-2);background:rgba(0,0,0,.22)}
+.cloud-panel input[type=text],.cloud-panel input[type=password]{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);font-size:14px;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;min-width:0}
+.cloud-panel input:focus{outline:none;border-color:var(--cyan)}
+.cloud-panel .field small{margin-top:6px}
+.cloud-panel a{color:var(--cyan)}
+.cloud-toggles{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.cloud-where{padding:12px 14px;border-radius:12px;font-size:13px;border:1px solid rgba(255,154,133,.4);background:rgba(255,154,133,.07);color:#f3c9bf}
+.cloud-where[data-eu=yes]{border-color:rgba(127,224,176,.4);background:rgba(127,224,176,.06);color:#bfe9d3}
+.cloud-where[data-eu=opt]{border-color:rgba(255,207,122,.4);background:rgba(255,207,122,.06);color:#eed9ad}
+.cloud-where b{display:block;margin-bottom:4px;color:var(--text)}
+.cloud-where p{margin:0}
+.cloud-consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--text);cursor:pointer}
+.cloud-consent input{margin-top:3px;accent-color:var(--cyan);width:16px;height:16px;flex:none}
+.engines{scroll-margin-top:84px}
+.table-scroll{overflow:auto;max-height:max(340px,calc(100vh - 250px));margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.2);overscroll-behavior:contain}
+.engines-table{min-width:1500px;margin:0;border-collapse:separate;border-spacing:0}
+.engines-table th,.engines-table td{padding:12px 14px;border-top:0;border-bottom:1px solid var(--line);line-height:1.5}
+.engines-table tbody tr:last-child td{border-bottom:0}
+/* cabecera fija al desplazarse por los modelos */
+.engines-table thead th{position:sticky;top:0;z-index:3;background:#0c1622;white-space:nowrap;border-bottom:1px solid var(--line-2);box-shadow:0 6px 14px -8px rgba(0,0,0,.8)}
+/* primera columna fija al desplazarse en horizontal */
+.engines-table th:first-child,.engines-table td:first-child{position:sticky;left:0;z-index:2;background:#0a121d;border-right:1px solid var(--line)}
+.engines-table thead th:first-child{z-index:4;background:#0c1622}
+.engines-table td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
+.engines-table td small{display:block;font-weight:400;color:var(--dim);font-size:11.5px}
+/* columnas de dato corto: en una sola línea */
+.engines-table td:nth-child(2),.engines-table td:nth-child(3),.engines-table td:nth-child(4),.engines-table td:nth-child(5),.engines-table td:nth-child(7){white-space:nowrap}
+.engines-table td:nth-child(6){min-width:150px}
+.engines-table td:nth-child(8){min-width:300px}
+.engines-table td:nth-child(9),.engines-table td:nth-child(10){min-width:260px}
+.engines-table .eu{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:650;white-space:nowrap;margin-bottom:4px}
+.engines-table .eu-yes{background:rgba(127,224,176,.14);color:#7fe0b0}
+.engines-table .eu-opt{background:rgba(255,207,122,.14);color:#ffcf7a}
+.engines-table .eu-no{background:rgba(255,154,133,.14);color:#ff9a85}
+.engines-table .eu-local{background:rgba(34,193,241,.14);color:var(--cyan)}
+.cloud-status{margin:-4px 0 0;font-size:12.5px;color:#ffcf7a}
+.cloud-status[data-status=ok]{color:#7fe0b0}
+.cloud-status[data-status=off]{color:#ff9a85}
+.engines-table .st{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:650}
+.st-ok{background:rgba(127,224,176,.14);color:#7fe0b0}
+.st-test{background:rgba(255,207,122,.14);color:#ffcf7a}
+.st-off{background:rgba(255,154,133,.14);color:#ff9a85}
+@media (max-width:640px){.seg-2{grid-template-columns:1fr}}

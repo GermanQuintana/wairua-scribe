@@ -1,4 +1,4 @@
-# Wairua Scribe — beta local (v0.3)
+# Wairua Scribe — beta local (v0.4)
 
 Transcripción de audio en el propio navegador con Whisper (Transformers.js 3.8.1 + ONNX Runtime). Prototipo **no validado clínicamente**.
 
@@ -46,6 +46,20 @@ Abre **http://localhost:8000**. No abras `index.html` con doble clic: con `file:
 - Respeta «reducir movimiento» y la animación se pausa cuando el hero no está visible.
 - Tipografías alojadas en el propio proyecto (Instrument Serif + Inter): no se hacen peticiones a Google Fonts.
 
+## Novedades v0.4 — motor «API externa» (opcional)
+
+Además del modo local (WebGPU/CPU), el estudio permite transcribir con APIs de terceros usando **la clave del propio usuario**. La web solo es interfaz: el navegador llama directamente al proveedor; ni el audio ni la clave pasan por Wairua.
+
+- **Proveedores** (`cloud.js`): Microsoft MAI-Transcribe 2.5 (Azure), Mistral Voxtral, Google Gemini Transcribe 1, xAI Grok STT 2.0, ElevenLabs Scribe, OpenAI GPT-Transcribe, Cohere Transcribe 2 y Whisper large-v3 (Groq). El identificador de modelo es editable desde la interfaz.
+- **Estado por proveedor:** cada entrada de `PROVIDERS` en `cloud.js` lleva `status: 'ok' | 'test' | 'off'` (Disponible / En pruebas / No disponible) y, opcionalmente, `statusNote: { es, en }` con el motivo. El selector y la tabla lo muestran; `'off'` aparece desactivado. Ahora mismo todos están en `'test'`: pásalos a `'ok'` u `'off'` según se prueben.
+- **Aviso de ubicación:** antes de enviar se muestra si el audio se procesa en la UE, fuera, o «UE con condiciones», y hay que marcar una casilla de confirmación (se desmarca al cambiar de proveedor o región).
+- **Hablantes:** si el proveedor diariza, el texto sale por turnos («Hablante 1: …») y el SRT lleva la etiqueta.
+- **Archivos grandes o formatos no admitidos:** se convierten a WAV 16 kHz y se envían en bloques cortados en silencios. Entre bloques los números de hablante no se conservan.
+- **Clave:** en `sessionStorage` (se borra al cerrar la pestaña) o en `localStorage` si se marca «Recordar».
+- **Comparativa:** tabla desplegable bajo el estudio (error, velocidad, idiomas, hablantes, precio y ubicación), generada desde los datos de `cloud.js`. Datos revisados el 13-12-2026.
+
+**⚠ Sin probar con claves reales.** Los adaptadores siguen la documentación pública de cada API y se han comprobado con respuestas simuladas. Falta verificar con una clave de cada proveedor: (1) que permita llamadas desde el navegador (CORS) —xAI lo desaconseja expresamente—, (2) los nombres exactos de campos en Gemini Transcribe 1 y Cohere Transcribe 2, publicados hace días. Los subtítulos «En directo» siguen siendo solo locales.
+
 ## Novedades v0.3
 
 - **Requisitos:** comprobación en vivo del navegador y la GPU, tabla de compatibilidad (Chrome, Edge, Safari, Firefox, Android, Linux) y guía para activar la aceleración en Chrome/Edge y elegir la GPU de alto rendimiento en Windows.
@@ -83,7 +97,8 @@ Las dos funciones comparten un único motor (`live-engine.js` + `live-worker.js`
 | `index.html` | Landing y estudio de transcripción (ES/EN) |
 | `style.css` | Diseño |
 | `app.js` | Interfaz, grabadora, decodificación de audio, exportación y diagnóstico |
-| `worker.js` | Motor de transcripción (Transformers.js) |
+| `worker.js` | Motor de transcripción local (Transformers.js) |
+| `cloud.js` | Motor «API externa»: catálogo de proveedores, adaptadores y troceo |
 | `soundscape.js` | Animación del hero |
 | `logo.png`, `logo-light.png`, `mark.png`, `wordmark.png`, `favicon.png` | Variantes del logotipo con transparencia |
 | `fonts/` | Tipografías woff2 (licencia SIL OFL) |
@@ -94,7 +109,7 @@ Las dos funciones comparten un único motor (`live-engine.js` + `live-worker.js`
 
 ## Privacidad: estado real
 
-El audio se decodifica y se transcribe en el navegador; no se envía a ningún servidor. Pero en el primer uso se descarga el modelo desde **Hugging Face** (la biblioteca ya va incluida en `vendor/`). Hasta que se alojen en el VPS y se configure una CSP, usa solo audios de prueba sin datos personales.
+En el modo local, el audio se decodifica y se transcribe en el navegador; no se envía a ningún servidor. Pero en el primer uso se descarga el modelo desde **Hugging Face** (la biblioteca ya va incluida en `vendor/`). Hasta que se alojen en el VPS y se configure una CSP, usa solo audios de prueba sin datos personales. En el modo «API externa» el audio sale hacia el proveedor elegido: los textos legales lo recogen, pero conviene que los revise un asesor.
 
 ## Pendiente
 
