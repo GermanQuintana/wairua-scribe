@@ -485,7 +485,7 @@ html[data-theme=light]{color-scheme:light;
   --ink:#f2f5f8; --ink-2:#e8edf2; --ink-3:#dde5ec;
   --line:rgba(15,50,85,.13); --line-2:rgba(15,50,85,.26);
   --text:#0d1c2b; --muted:#465c6e; --dim:#687e90;
-  --cyan:#0a7fbd; --blue:#0b6cc0; --glow:rgba(11,108,192,.3); --warm:#b5651d;
+  --cyan:#0669a3; --blue:#0b5fa8; --glow:rgba(8,95,150,.32); --warm:#a85a14;
   --well:rgba(15,50,85,.05); --tint:rgba(15,50,85,.045);
   --ok:#157347; --warn:#8a6100; --bad:#b93a26; --mid:#0a6ea5; --text2:#2a4052; --note:#7a4d12;
   --card:#fff; --card-shadow:0 24px 70px -34px rgba(15,50,85,.35),0 1px 0 rgba(255,255,255,.9) inset}
@@ -503,7 +503,7 @@ html[data-theme=light] .topbar.is-scrolled{background:rgba(242,245,248,.84)}
 html[data-theme=light] .topbar.is-scrolled .brand-word{filter:brightness(0);opacity:.82}
 html[data-theme=light] .footer img{content:url(logo.png);opacity:1}
 html[data-theme=light] .chip-solid:hover{background:#1f3449;color:#fff}
-html[data-theme=light] .btn-primary{color:#fff;background:linear-gradient(180deg,#19a3e6,var(--cyan));box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 12px 34px -12px var(--glow)}
+html[data-theme=light] .btn-primary{color:#fff;background:linear-gradient(180deg,#0e8fd0,var(--cyan));box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 12px 34px -12px var(--glow)}
 html[data-theme=light] .hero .btn-primary{color:#03101c;background:linear-gradient(180deg,#8fe3ff,var(--cyan))}
 /* paneles */
 html[data-theme=light] :is(.studio-col,.check-card,.card,.howto article,.rules li,.diag,.browsers,.compare-col.cloud){background:var(--card);box-shadow:var(--card-shadow)}
@@ -543,3 +543,17 @@ html[data-theme=light] .dlg-close{background:#fff}
 html[data-theme=light] .cookie-bar{background:rgba(255,255,255,.95);box-shadow:0 20px 60px rgba(15,50,85,.3)}
 html[data-theme=light] .log{color:var(--text2)}
 html[data-theme=light] select{background-color:var(--well)}
+
+/* Modo día: azules con contraste suficiente sobre fondo claro */
+html[data-theme=light] .step-n{-webkit-text-stroke:1.2px var(--cyan)}
+html[data-theme=light] .topbar.is-scrolled .brand-product{color:var(--cyan)}
+html[data-theme=light] .topbar.is-scrolled .chip:not(.chip-solid){background:#fff;color:var(--text)}
+html[data-theme=light] .chip:not(.chip-solid){background:rgba(255,255,255,.7)}
+html[data-theme=light] :is(.hero,.stage) .chip:not(.chip-solid),html[data-theme=light] .topbar:not(.is-scrolled) .chip:not(.chip-solid){background:rgba(255,255,255,.02)}
+html[data-theme=light] .chip:hover{border-color:var(--cyan)}
+html[data-theme=light] .seg input:checked+span{box-shadow:0 0 0 1px var(--cyan) inset,0 10px 26px -16px var(--glow)}
+html[data-theme=light] .drop-icon{filter:none}
+html[data-theme=light] .rec-btn{background:#fff}
+html[data-theme=light] .btn-ghost{background:#fff}
+html[data-theme=light] .hero .btn-ghost{background:rgba(255,255,255,.04)}
+html[data-theme=light] .db-dot{box-shadow:none}

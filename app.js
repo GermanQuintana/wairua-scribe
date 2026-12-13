@@ -103,7 +103,12 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', e => {
    Ambiente: cabecera, apariciones, luz en tarjetas
    ============================================================ */
 const topbar = $('topbar');
-addEventListener('scroll', () => topbar.classList.toggle('is-scrolled', scrollY > 40), { passive: true });
+// El estado se calcula también al cargar: si se entra por un enlace a una
+// sección (#how, #work…) o se recarga a media página no hay evento de scroll.
+const syncTopbar = () => topbar.classList.toggle('is-scrolled', scrollY > 40);
+addEventListener('scroll', syncTopbar, { passive: true });
+addEventListener('load', syncTopbar); addEventListener('hashchange', syncTopbar); addEventListener('pageshow', syncTopbar);
+syncTopbar(); setTimeout(syncTopbar, 300);
 
 const io = new IntersectionObserver(entries => entries.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
